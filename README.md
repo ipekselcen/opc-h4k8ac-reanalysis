@@ -14,7 +14,8 @@ mouse reference (GRCm39/mm39) instead of mm10.
 | ChIP-seq | GSE240522 | PDGFRα+ OPCs, H4K8ac and input, P5 and P60 | not yet |
 
 Every sample, with its GEO and SRA IDs, is listed in `config/samples_rnaseq.tsv`
-and `config/samples_chipseq.tsv` (made by `scripts/fetch_metadata.py`).
+and `config/samples_chipseq.tsv`. I wrote these sample sheets by hand from the
+SRA run tables in `config/metadata/`, which `scripts/fetch_metadata.py` downloads.
 
 ## Running the RNA-seq analysis
 
