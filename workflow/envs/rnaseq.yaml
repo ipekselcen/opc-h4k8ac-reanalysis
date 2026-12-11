@@ -1,0 +1,11 @@
+# Command-line tools for RNA-seq: read QC/trimming, quantification, summary report.
+# Create once with:  conda env create -f workflow/envs/rnaseq.yaml
+name: opc-rnaseq
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - sra-tools=3.4.1  # checks downloaded .sra files and unpacks them into FASTQ
+  - fastp=1.4.0      # trims adapters and low-quality ends, writes a QC report per sample
+  - salmon=2.13.0    # counts reads per transcript against the GENCODE transcriptome
+  - multiqc=1.35     # collects all fastp and salmon reports into one HTML page
