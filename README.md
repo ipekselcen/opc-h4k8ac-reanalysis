@@ -33,6 +33,7 @@ bash scripts/03_trim_and_quantify.sh  # fastp + salmon, one sample at a time    
 Rscript scripts/04_deseq2_pdgfra_p2_vs_p60.R   # PDGFRα+ P60 vs P2
 Rscript scripts/05_deseq2_o4_p5_vs_p60.R       # O4+ P60 vs P5
 Rscript scripts/07_gsea_age.R                  # GSEA for both age comparisons
+Rscript scripts/volcano_for_website.R          # interactive volcano plots (JSON) for the website
 ```
 
 R packages are recorded in `renv.lock`; on a new computer, run `renv::restore()`
