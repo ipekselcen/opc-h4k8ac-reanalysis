@@ -1,10 +1,11 @@
-# Colours used in every figure, from the Okabe-Ito palette (colour-blind safe).
-# One colour per age: neonatal is vermillion, adult is blue, everywhere.
+# Colours used in every figure: earth tones, checked to stay distinguishable
+# for the three common types of colour blindness.
+# One colour per age: neonatal is clay, adult is slate blue, everywhere.
 # Read by every R script with source("scripts/colors.R").
 
-neonatal_color <- "#D55E00"   # P2 and P5
-adult_color    <- "#0072B2"   # P60
-ns_color       <- "#BBBBBB"   # not significant
+neonatal_color <- "#C26A45"   # clay; P2 and P5
+adult_color    <- "#3A5F7D"   # slate blue; P60
+ns_color       <- "#C4BCAE"   # stone gray; not significant
 line_color     <- "#333333"   # cutoff lines
 
 age_colors <- c("P2" = neonatal_color, "P5" = neonatal_color, "P60" = adult_color)
@@ -13,10 +14,10 @@ change_colors <- c("higher in P60"   = adult_color,
                    "lower in P60"    = neonatal_color,
                    "not significant" = ns_color)
 
-# Cell type (OPC vs pre-myelinating OL) uses two other Okabe-Ito colours,
+# Cell type (OPC vs pre-myelinating OL) uses two other colours,
 # so it is never confused with age.
-opc_color   <- "#009E73"   # bluish green
-preol_color <- "#CC79A7"   # reddish purple
+opc_color   <- "#A87D1A"   # ochre
+preol_color <- "#7A4E6E"   # plum
 
 cell_colors <- c("PDGFRa" = opc_color, "preOL" = preol_color)
 
