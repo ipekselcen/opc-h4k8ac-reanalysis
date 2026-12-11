@@ -9,9 +9,14 @@ references/
 *.bw
 *.bigwig
 
-# pipeline outputs: keep only final figures
+# pipeline outputs: keep only final figures and the small result tables
 results/*
 !results/figures/
+!results/tables/
+results/tables/*
+!results/tables/*_significant.csv
+!results/tables/*_summary.csv
+!results/tables/*_markers.csv
 
 # workflow and tool caches
 .snakemake/
