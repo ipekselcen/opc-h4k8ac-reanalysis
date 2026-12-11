@@ -17,9 +17,6 @@ library(DESeq2)
 library(ggplot2)
 source("scripts/colors.R")   # figure colours, shared by all scripts
 
-dir.create("results/tables", recursive = TRUE, showWarnings = FALSE)
-dir.create("results/figures", recursive = TRUE, showWarnings = FALSE)
-
 
 # 1. Samples ------------------------------------------------------------------
 
@@ -81,6 +78,7 @@ write.csv(subset(res, change != "not significant"),
 # sample. Same genes as in script 04, so the two tables can be read together.
 
 markers <- c("Pdgfra", "Cspg4", "Olig2", "Sox10", "Plp1", "Mbp", "Gfap", "Snap25", "Cx3cr1")
+# Look up the gene ID of each marker name, in the same order as markers.
 marker_ids <- genes$gene_id[match(markers, genes$gene_name)]
 marker_table <- data.frame(gene_name = markers, round(txi$abundance[marker_ids, ], 1),
                            check.names = FALSE)
@@ -93,6 +91,7 @@ write.csv(marker_table, "results/tables/p60_preOL_vs_OPC_markers.csv", row.names
 # PCA: do OPCs and pre-myelinating OLs separate?
 vsd <- vst(dds)
 pca <- plotPCA(vsd, intgroup = "cell_type", returnData = TRUE)
+# Percent of the variation that PC1 and PC2 explain, for the axis labels.
 pct <- round(100 * attr(pca, "percentVar"))
 
 p <- ggplot(pca, aes(PC1, PC2, color = cell_type)) +
@@ -116,5 +115,3 @@ p <- ggplot(subset(res, !is.na(padj)), aes(log2FoldChange, -log10(padj), color =
   theme_classic()
 ggsave("results/figures/p60_preOL_vs_OPC_volcano.pdf", p, width = 6, height = 5)
 ggsave("results/figures/p60_preOL_vs_OPC_volcano.png", p, width = 6, height = 5, dpi = 300)
-
-writeLines(capture.output(sessionInfo()), "results/tables/p60_preOL_vs_OPC_sessionInfo.txt")

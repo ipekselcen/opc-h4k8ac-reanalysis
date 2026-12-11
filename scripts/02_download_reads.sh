@@ -1,71 +1,52 @@
 #!/bin/bash
 # Step 2. Download the raw reads for the samples we compare.
 #
-# Reads come from NCBI's copy of SRA on Amazon's servers (free, public). Each
-# run is one compact .sra file that holds the original reads and quality
-# scores. This was about 50x faster than ENA from here (50 MB/s vs 1 MB/s).
-# vdb-validate checks every file after download, so a broken transfer is
-# caught here, not later. Step 3 unpacks the reads.
+# Samples (names from config/samples_rnaseq.tsv):
+#   O4_...            O4+ OPCs, P5 and P60, all treatments   32 samples
+#   PDGFRa_P2_...     PDGFRa+ OPCs, P2                        3 samples
+#   PDGFRa_P60_...    PDGFRa+ OPCs, P60                       3 samples
 #
-# Samples downloaded (from config/samples_rnaseq.tsv):
-#   PDGFRa+ OPCs, wild type, P2 and P60       ->  6 samples
-#   O4+ OPCs, P5 and P60, all treatments      -> 32 samples
-#     (untreated, DMSO, KAT inhibitor, SUV420 inhibitor)
+# Reads come from NCBI's free public copy of SRA on Amazon's servers. Each run
+# is one .sra file holding the original reads and quality scores; step 3
+# unpacks them. This was about 50 times faster than ENA from here.
 #
-# Run from the project folder:  bash scripts/02_download_reads.sh
-# About 150 GB, roughly 1 hour. Safe to re-run; verified files are skipped.
+# Each file is downloaded to the laptop first and moved to the external drive
+# after it passes the check. The drive is slow with the many small writes a
+# download makes (6 vs 50 MB/s), but fast at copying a whole file.
+#
+# Run from the project folder, with the external drive plugged in:
+#   bash scripts/02_download_reads.sh
+# About 150 GB, roughly 1 hour. If it stops, run it again: samples already
+# on the drive are skipped.
 
-set -euo pipefail
+# Stop at the first error, instead of carrying on with missing files.
+set -e
+
 source config/paths.sh
+mkdir -p data "$TMP_DIR"
 
-if [ ! -d "$(dirname "$DATA_DIR")" ]; then
-  echo "External drive not found at $(dirname "$DATA_DIR"). Plug it in or edit config/paths.sh."
-  exit 1
-fi
-
-# Pick the samples to download, one rule per line. Columns in the sample sheet:
-# 1 sample, 5 runs, 10 cell_type, 11 age, 12 treatment, 13 genotype
-mkdir -p data
-awk -F "\t" '
-  NR > 1 && $10 == "PDGFRa" && $13 == "WT" && ($11 == "P2" || $11 == "P60") { print $1, $5 }
-  NR > 1 && $10 == "O4"                                                      { print $1, $5 }
-' config/samples_rnaseq.tsv > data/download_list.txt
-
-n=$(wc -l < data/download_list.txt | tr -d " ")
-if [ "$n" -eq 0 ]; then
-  echo "No samples selected. Check the column numbers above against config/samples_rnaseq.tsv."
-  exit 1
-fi
-echo "Samples to download: $n"
-
-mkdir -p "$TMP_DIR"
+# Make the list of samples to download: the sample name (column 1) and its
+# SRA run (column 5), for every sample whose name starts with O4_, PDGFRa_P2_
+# or PDGFRa_P60_. Step 3 reads the same list.
+grep -E "^O4_|^PDGFRa_P2_|^PDGFRa_P60_" config/samples_rnaseq.tsv | cut -f 1,5 > data/download_list.txt
+echo "Samples to download: $(wc -l < data/download_list.txt)"
 
 while read -r sample run; do
-  file="$DATA_DIR/sra/$sample/$run.sra"
-  temp="$TMP_DIR/$run.sra"
-
-  if [ -f "$file.ok" ]; then
-    continue    # downloaded and verified on an earlier run
+  # A file on the drive has already passed the check, so skip it.
+  if [ -f "$DATA_DIR/sra/$sample/$run.sra" ]; then
+    echo "$sample: already downloaded"
+    continue
   fi
 
-  # Download to the laptop first (fast), check it, then move it to the drive.
   echo "$sample: downloading $run"
-  curl -fsSL --retry 5 -C - -o "$temp" "https://sra-pub-run-odp.s3.amazonaws.com/sra/$run/$run"
+  curl -o "$TMP_DIR/$run.sra" "https://sra-pub-run-odp.s3.amazonaws.com/sra/$run/$run"
 
-  if vdb-validate "$temp" > /dev/null 2>&1; then
-    mkdir -p "$(dirname "$file")"
-    mv "$temp" "$file"
-    touch "$file.ok"
-    echo "$sample: verified and moved to drive"
-  else
-    echo "$sample: $run failed validation; deleting it. Re-run to try again."
-    rm -f "$temp"
-  fi
+  # Check the file is complete and not corrupted. If the check fails, the
+  # script stops here; run it again to download that sample again.
+  vdb-validate "$TMP_DIR/$run.sra"
+
+  mkdir -p "$DATA_DIR/sra/$sample"
+  mv "$TMP_DIR/$run.sra" "$DATA_DIR/sra/$sample/$run.sra"
 done < data/download_list.txt
 
-# Count the verified runs from this list.
-verified=0
-while read -r sample run; do
-  [ -f "$DATA_DIR/sra/$sample/$run.sra.ok" ] && verified=$((verified + 1))
-done < data/download_list.txt
-echo "Done. Verified runs: $verified of $n"
+echo "Done."
