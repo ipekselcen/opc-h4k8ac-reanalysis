@@ -118,7 +118,7 @@ def label_rnaseq(dataset, title):
             return {**lab, "cell_type": "PDGFRa", "age": "P60"}
         if "pre-myelinating" in title:
             return {**lab, "cell_type": "preOL", "age": "P60",
-                    "note": "Plp1-GFP pre-myelinating OLs; lineage reference, not used in DE"}
+                    "note": "Plp1-GFP pre-myelinating OLs; compared with P60 OPCs in script 06"}
 
     raise ValueError(f"No labeling rule for {dataset}: '{title}'")
 
