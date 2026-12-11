@@ -8,9 +8,9 @@ mouse reference (GRCm39/mm39) instead of mm10.
 
 | Assay | GEO | Cells | Used here |
 |---|---|---|---|
-| RNA-seq | GSE263808 | O4+ OPCs, P5 and P60; untreated, DMSO, KATi, SUV420i | untreated (3 x P5, 2 x P60) |
-| RNA-seq | GSE66047 | PDGFRα+ OPCs, P2 | all 3 |
-| RNA-seq | GSE122446 | PDGFRα+ OPCs, P60 | all 3 |
+| RNA-seq | GSE263808 | O4+ OPCs, P5 and P60, sorted and expanded in culture; untreated, DMSO, KATi, SUV420i | untreated (3 x P5, 2 x P60) |
+| RNA-seq | GSE66047 | PDGFRα+ OPCs, P2, sorted directly from the brain | all 3 |
+| RNA-seq | GSE122446 | PDGFRα+ OPCs, P60, sorted directly from the brain | all 3 |
 | ChIP-seq | GSE240522 | PDGFRα+ OPCs, H4K8ac and input, P5 and P60 | not yet |
 
 Every sample, with its GEO and SRA IDs, is listed in `config/samples_rnaseq.tsv`
@@ -27,11 +27,12 @@ conda env create -f workflow/envs/rnaseq.yaml     # once
 conda activate opc-rnaseq
 
 bash scripts/01_reference.sh          # GENCODE M39 transcripts + salmon index   ~20 min
-bash scripts/02_download_reads.sh     # 11 samples from SRA, checked             ~15 min
+bash scripts/02_download_reads.sh     # 38 samples from SRA, checked             ~1 hour
 bash scripts/03_trim_and_quantify.sh  # fastp + salmon, one sample at a time     10-20 min per sample
 
 Rscript scripts/04_deseq2_pdgfra_p2_vs_p60.R   # PDGFRα+ P60 vs P2
 Rscript scripts/05_deseq2_o4_p5_vs_p60.R       # O4+ P60 vs P5
+Rscript scripts/07_gsea_age.R                  # GSEA for both age comparisons
 ```
 
 R packages are recorded in `renv.lock`; on a new computer, run `renv::restore()`
@@ -79,12 +80,19 @@ key genes in the O4+ data, where both ages were processed together.
 | O4+ P60 vs P5 | 493 | 540 | 401 / 420 |
 | PDGFRα+ P60 vs P2 | 4,852 | 5,381 | see caution above |
 
+GSEA (MSigDB Hallmark, padj < 0.05): in O4+ OPCs, cell-cycle sets (E2F targets,
+G2M checkpoint, MYC targets) are higher in P60 and fatty acid metabolism and
+oxidative phosphorylation are lower. In PDGFRα+ OPCs, cell-cycle sets are lower
+in P60. The O4+ cells were expanded in culture before sequencing and the
+PDGFRα+ cells were not, which likely explains the opposite cell-cycle results.
+Tables and figures are named `*_gsea_hallmark*` and `*_gsea_go_bp*`.
+
 ## Status
 
-Done: RNA-seq gene level, O4+ P60 vs P5 and PDGFRα+ P60 vs P2.
+Done: RNA-seq gene level and GSEA, O4+ P60 vs P5 and PDGFRα+ P60 vs P2.
 
 To do:
-- KAT and SUV420 inhibitors vs DMSO in O4+ OPCs, at P5 and P60 (script 07).
+- KAT and SUV420 inhibitors vs DMSO in O4+ OPCs, at P5 and P60 (script 08).
 - OPC vs oligodendrocyte, each within one study and batch:
   - P60 PDGFRα+ OPCs vs pre-myelinating OLs, GSE122446 (script 06 written).
   - P2 PDGFRα+ OPCs vs P18 OLs, GSE66047.
