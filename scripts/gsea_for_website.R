@@ -1,9 +1,10 @@
 # Interactive GSEA bar charts for the project page on the website.
 #
 # Writes one plotly chart file (JSON) per comparison, for the Hallmark gene sets
-# with padj < 0.05. Hovering over a bar shows the NES, the adjusted p value and
-# the leading-edge genes: the genes in the set that drive the result, strongest
-# first. Same sets and colours as the bar charts made by script 07.
+# with padj < 0.05: the 10 strongest in each direction (furthest NES from zero),
+# so the chart stays short. Hovering over a bar shows the NES, the adjusted
+# p value and the leading-edge genes: the genes in the set that drive the
+# result, strongest first. Same sets and colours as the bar charts made by script 07.
 #
 # Run from the project folder, after script 07:
 #   Rscript scripts/gsea_for_website.R
@@ -18,12 +19,21 @@ comparisons <- list(
   list(name = "pdgfra_P60_vs_P2", title = "Hallmark gene sets, PDGFRa+ OPCs, P60 vs P2")
 )
 
+top_n <- 10          # gene sets shown in each direction
 max_genes <- 60      # longest gene list shown in the hover box
 genes_per_line <- 10
 
 for (comparison in comparisons) {
 
   gsea <- read.csv(paste0("results/tables/", comparison$name, "_gsea_hallmark_significant.csv"))
+  n_significant <- nrow(gsea)
+
+  # Keep the 10 highest NES (higher in P60) and the 10 lowest (lower in P60).
+  up   <- gsea[gsea$NES > 0, ]
+  down <- gsea[gsea$NES < 0, ]
+  up   <- head(up[order(up$NES, decreasing = TRUE), ], top_n)
+  down <- head(down[order(down$NES), ], top_n)
+  gsea <- rbind(up, down)
 
   # Build the hover text for each gene set: up to 60 leading-edge genes,
   # 10 per line, so the box stays readable.
@@ -82,5 +92,5 @@ for (comparison in comparisons) {
 
   out <- paste0("results/figures/", comparison$name, "_gsea_hallmark.json")
   write_json(chart, out, auto_unbox = TRUE, digits = NA)
-  cat(out, ":", nrow(gsea), "gene sets\n")
+  cat(out, ":", nrow(gsea), "of", n_significant, "significant gene sets shown\n")
 }
