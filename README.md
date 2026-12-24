@@ -40,10 +40,10 @@ in P60.
 
 | Assay | GEO | Cells | Used here |
 |---|---|---|---|
-| RNA-seq | GSE263808 | O4+ OPCs, P5 and P60, sorted and expanded in culture; untreated, DMSO, KATi, SUV420i | untreated (3 x P5, 2 x P60) |
-| RNA-seq | GSE66047 | PDGFRα+ OPCs, P2, and Plp1-GFP+ oligodendrocytes, P18, sorted directly from the brain | P2 OPCs; P18 OLs being added |
-| RNA-seq | GSE122446 | PDGFRα+ OPCs and Plp1-GFP+ pre-myelinating OLs, P60, sorted directly from the brain | P60 OPCs; pre-OLs being added |
-| ChIP-seq | GSE240522 | PDGFRα+ OPCs, H4K8ac and input, P5 and P60 | not yet |
+| RNA-seq | [GSE263808](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE263808) [1] | O4+ OPCs, P5 and P60, sorted and expanded in culture; untreated, DMSO, KATi, SUV420i | untreated (3 x P5, 2 x P60) |
+| RNA-seq | [GSE66047](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE66047) [2] | PDGFRα+ OPCs, P2, and Plp1-GFP+ oligodendrocytes, P18, sorted directly from the brain | P2 OPCs; P18 OLs being added |
+| RNA-seq | [GSE122446](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE122446) [3] | PDGFRα+ OPCs and Plp1-GFP+ pre-myelinating OLs, P60, sorted directly from the brain | P60 OPCs; pre-OLs being added |
+| ChIP-seq | [GSE240522](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE240522) [1] | PDGFRα+ OPCs, H4K8ac and input, P5 and P60 | not yet |
 
 Every sample, with its GEO and SRA IDs, is listed in `config/samples_rnaseq.tsv`
 and `config/samples_chipseq.tsv`. I wrote these sample sheets by hand from the
@@ -131,6 +131,44 @@ To do:
 - KAT and SUV420 inhibitors vs DMSO in O4+ OPCs, at P5 and P60.
 - Isoform analysis (O4+ only).
 - ChIP-seq (GSE240522).
+
+## References
+
+### Data
+
+1. Dansu DK\*, Selcen I\*, Sauma S, Prentice E, Huang D, Li M, Moyon S, Casaccia P.
+   Histone H4 acetylation differentially modulates proliferation in adult
+   oligodendrocyte progenitors. *J Cell Biol* 223(11):e202308064 (2024).
+   [doi:10.1083/jcb.202308064](https://doi.org/10.1083/jcb.202308064).
+   \*Co-first authors.
+2. Moyon S, Huynh JL, Dutta D, *et al.*, Casaccia P. Functional characterization
+   of DNA methylation in the oligodendrocyte lineage. *Cell Rep* 15(4):748–760
+   (2016). [doi:10.1016/j.celrep.2016.03.060](https://doi.org/10.1016/j.celrep.2016.03.060).
+3. Moyon S, Frawley R, Marechal D, *et al.*, Casaccia P. TET1-mediated DNA
+   hydroxymethylation regulates adult remyelination in mice. *Nat Commun*
+   12:3359 (2021). [doi:10.1038/s41467-021-23735-3](https://doi.org/10.1038/s41467-021-23735-3).
+
+If you use these data, please cite the original studies above.
+
+### Methods and resources
+
+| Step | Tool or resource | Version | Reference |
+|---|---|---|---|
+| Reference transcriptome | GENCODE mouse | M39 (GRCm39) | Mudge *et al.*, *Nucleic Acids Res* 2025, [doi:10.1093/nar/gkae1078](https://doi.org/10.1093/nar/gkae1078) |
+| Download, unpack | SRA Toolkit | 3.4.1 | NCBI, [github.com/ncbi/sra-tools](https://github.com/ncbi/sra-tools) |
+| Trimming, read QC | fastp | 1.4.0 | Chen *et al.*, *Bioinformatics* 2018, [doi:10.1093/bioinformatics/bty560](https://doi.org/10.1093/bioinformatics/bty560) |
+| Quantification | salmon | 2.13.0 | Patro *et al.*, *Nat Methods* 2017, [doi:10.1038/nmeth.4197](https://doi.org/10.1038/nmeth.4197) |
+| QC report | MultiQC | 1.35 | Ewels *et al.*, *Bioinformatics* 2016, [doi:10.1093/bioinformatics/btw354](https://doi.org/10.1093/bioinformatics/btw354) |
+| Transcripts to genes | tximport | 1.40.0 | Soneson *et al.*, *F1000Res* 2015, [doi:10.12688/f1000research.7563.2](https://doi.org/10.12688/f1000research.7563.2) |
+| Differential expression | DESeq2 | 1.52.0 | Love *et al.*, *Genome Biol* 2014, [doi:10.1186/s13059-014-0550-8](https://doi.org/10.1186/s13059-014-0550-8) |
+| GSEA | fgsea | 1.38.0 | Korotkevich *et al.*, *bioRxiv* 2016, [doi:10.1101/060012](https://doi.org/10.1101/060012) |
+| Gene sets | MSigDB Hallmark, via msigdbr | 26.2.0 | Liberzon *et al.*, *Cell Syst* 2015, [doi:10.1016/j.cels.2015.12.004](https://doi.org/10.1016/j.cels.2015.12.004); mouse collections: Castanza *et al.*, *Nat Methods* 2023, [doi:10.1038/s41592-023-02014-7](https://doi.org/10.1038/s41592-023-02014-7) |
+| Gene sets | GO Biological Process | via msigdbr | Gene Ontology Consortium, *Genetics* 2023, [doi:10.1093/genetics/iyad031](https://doi.org/10.1093/genetics/iyad031) |
+
+## Citing this repository
+
+GitHub's "Cite this repository" button (from `CITATION.cff`) gives a ready
+citation for this reanalysis.
 
 ## License
 

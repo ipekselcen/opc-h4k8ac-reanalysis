@@ -15,13 +15,13 @@ change_colors <- c("higher in P60"   = adult_color,
                    "lower in P60"    = neonatal_color,
                    "not significant" = ns_color)
 
-# Cell type (OPC vs pre-myelinating OL) uses two other colours,
+# Cell type (OPC vs oligodendrocyte, OL) uses two other colours,
 # so it is never confused with age.
-opc_color   <- "#3A9481"   # muted persian green
-preol_color <- "#B8963E"   # muted mustard
+opc_color <- "#3A9481"   # muted persian green
+ol_color  <- "#B8963E"   # muted mustard
 
-cell_colors <- c("PDGFRa" = opc_color, "preOL" = preol_color)
+cell_colors <- c("OPC" = opc_color, "OL" = ol_color)
 
-cell_change_colors <- c("higher in preOL" = preol_color,
-                        "lower in preOL"  = opc_color,
+cell_change_colors <- c("higher in OLs"   = ol_color,
+                        "lower in OLs"    = opc_color,
                         "not significant" = ns_color)

@@ -5,6 +5,8 @@
 #   O4_...            O4+ OPCs, P5 and P60, all treatments   32 samples
 #   PDGFRa_P2_...     PDGFRa+ OPCs, P2                        3 samples
 #   PDGFRa_P60_...    PDGFRa+ OPCs, P60                       3 samples
+#   OL_P18_...        Plp1-GFP+ oligodendrocytes, P18         3 samples
+#   preOL_P60_...     Plp1-GFP+ pre-myelinating OLs, P60      3 samples
 #
 # Reads come from NCBI's free public copy of SRA on Amazon's servers. Each run
 # is one .sra file holding the original reads and quality scores; step 3
@@ -26,9 +28,9 @@ source config/paths.sh
 mkdir -p data "$TMP_DIR"
 
 # Make the list of samples to download: the sample name (column 1) and its
-# SRA run (column 5), for every sample whose name starts with O4_, PDGFRa_P2_
-# or PDGFRa_P60_. Step 3 reads the same list.
-grep -E "^O4_|^PDGFRa_P2_|^PDGFRa_P60_" config/samples_rnaseq.tsv | cut -f 1,5 > data/download_list.txt
+# SRA run (column 5), for every sample whose name starts with O4_, PDGFRa_P2_,
+# PDGFRa_P60_, OL_P18_ or preOL_P60_. Step 3 reads the same list.
+grep -E "^O4_|^PDGFRa_P2_|^PDGFRa_P60_|^OL_P18_|^preOL_P60_" config/samples_rnaseq.tsv | cut -f 1,5 > data/download_list.txt
 echo "Samples to download: $(wc -l < data/download_list.txt)"
 
 while read -r sample run; do

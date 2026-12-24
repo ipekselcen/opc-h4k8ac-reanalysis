@@ -1,0 +1,60 @@
+cff-version: 1.2.0
+message: "If you use this reanalysis, please cite it as below, and cite the original studies that produced the data."
+title: "H4K8ac in adult oligodendrocyte progenitors: an end-to-end reanalysis"
+type: software
+authors:
+  - family-names: Selcen
+    given-names: Ipek
+repository-code: "https://github.com/ipekselcen/opc-h4k8ac-reanalysis"
+url: "https://ipekselcen.github.io/projects/4_project/"
+license: MIT
+references:
+  - type: article
+    title: "Histone H4 acetylation differentially modulates proliferation in adult oligodendrocyte progenitors"
+    authors:
+      - family-names: Dansu
+        given-names: David K
+      - family-names: Selcen
+        given-names: Ipek
+      - family-names: Sauma
+        given-names: Sami
+      - family-names: Prentice
+        given-names: Emily
+      - family-names: Huang
+        given-names: Dennis
+      - family-names: Li
+        given-names: Meng
+      - family-names: Moyon
+        given-names: Sarah
+      - family-names: Casaccia
+        given-names: Patrizia
+    journal: "The Journal of Cell Biology"
+    volume: 223
+    issue: 11
+    start: e202308064
+    year: 2024
+    doi: 10.1083/jcb.202308064
+  - type: article
+    title: "Functional Characterization of DNA Methylation in the Oligodendrocyte Lineage"
+    authors:
+      - family-names: Moyon
+        given-names: Sarah
+      - name: "et al."
+    journal: "Cell Reports"
+    volume: 15
+    issue: 4
+    start: 748
+    end: 760
+    year: 2016
+    doi: 10.1016/j.celrep.2016.03.060
+  - type: article
+    title: "TET1-mediated DNA hydroxymethylation regulates adult remyelination in mice"
+    authors:
+      - family-names: Moyon
+        given-names: Sarah
+      - name: "et al."
+    journal: "Nature Communications"
+    volume: 12
+    start: 3359
+    year: 2021
+    doi: 10.1038/s41467-021-23735-3
