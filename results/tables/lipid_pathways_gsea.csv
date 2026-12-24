@@ -1,0 +1,9 @@
+"pathway","genes","NES_OL_vs_OPC","padj_OL_vs_OPC","NES_O4_P60_vs_P5","padj_O4_P60_vs_P5"
+"cholesterol synthesis",17,2.42,3.6e-08,2.33,2.5e-06
+"cholesterol uptake",5,0.91,0.56,0.84,0.66
+"cholesterol export",5,1.29,0.29,-1.57,0.035
+"fatty acid synthesis",11,1.62,0.045,0.92,0.63
+"fatty acid oxidation",11,1.13,0.35,-2.02,0.00039
+"myelin lipids",9,2.08,2.4e-05,1.01,0.58
+"Hallmark cholesterol homeostasis",68,1.87,0.00038,2.03,0.00014
+"Hallmark fatty acid metabolism",141,1.6,0.00047,-1.67,0.00079

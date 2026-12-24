@@ -1,0 +1,9 @@
+"pathway","PDGFRa+ OPC P2","O4+ OPC P5","O4+ OPC P60","OL P18","PDGFRa+ OPC P60","OL P60"
+"cholesterol synthesis",0.93,0.86,0.9,0.97,0.86,0.87
+"cholesterol uptake",0.9,0.87,0.89,0.79,0.78,0.77
+"cholesterol export",0.58,0.67,0.63,0.64,0.74,0.75
+"fatty acid synthesis",0.91,0.86,0.88,0.91,0.86,0.89
+"fatty acid oxidation",0.69,0.76,0.72,0.72,0.7,0.72
+"myelin lipids",0.86,0.64,0.64,0.95,0.9,0.92
+"Hallmark cholesterol homeostasis",0.76,0.73,0.75,0.76,0.72,0.71
+"Hallmark fatty acid metabolism",0.75,0.76,0.74,0.75,0.73,0.72
