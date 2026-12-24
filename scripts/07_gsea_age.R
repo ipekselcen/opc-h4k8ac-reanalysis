@@ -46,6 +46,12 @@ gene_sets <- list(
 
 comparisons <- c("pdgfra_P60_vs_P2", "o4_P60_vs_P5")
 
+# Bar colours: each age group keeps its own colour (scripts/colors.R).
+group_change_colors <- list(
+  pdgfra_P60_vs_P2 = change_colors("P60", pdgfra_p60_color, pdgfra_p2_color),
+  o4_P60_vs_P5     = change_colors("P60", o4_p60_color, o4_p5_color)
+)
+
 for (comparison in comparisons) {
 
   # Rank every tested gene by its DESeq2 statistic.
@@ -96,7 +102,7 @@ for (comparison in comparisons) {
     p <- ggplot(significant, aes(NES, name, fill = direction)) +
       geom_col() +
       geom_vline(xintercept = 0, color = line_color) +
-      scale_fill_manual(values = change_colors) +
+      scale_fill_manual(values = group_change_colors[[comparison]]) +
       labs(x = "normalized enrichment score (NES)", y = NULL, fill = NULL,
            title = paste(comparison, collection, "(padj < 0.05)")) +
       theme_classic()

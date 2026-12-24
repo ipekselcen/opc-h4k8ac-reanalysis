@@ -77,7 +77,7 @@ heat$sample <- factor(heat$sample, levels = samples$sample)
 
 p <- ggplot(heat, aes(sample, gene, fill = value)) +
   geom_tile(color = "white") +
-  scale_fill_gradient(low = "#F7F4EF", high = adult_color, name = "log2(TPM + 1)") +
+  scale_fill_gradient(low = "#F7F4EF", high = line_color, name = "log2(TPM + 1)") +
   facet_grid(stage ~ group, scales = "free", space = "free") +
   labs(x = NULL, y = NULL, title = "Marker genes across the oligodendrocyte lineage") +
   theme_minimal(base_size = 11) +
@@ -118,10 +118,12 @@ score_table$score <- round(score_table$score, 2)
 print(score_table, row.names = FALSE)
 write.csv(score_table, "results/tables/lineage_opc_to_ol_score.csv", row.names = FALSE)
 
-p <- ggplot(samples, aes(group, score, color = cell)) +
+p <- ggplot(samples, aes(group, score, color = group)) +
   geom_hline(yintercept = c(0, 1), linetype = "dashed", color = "grey70") +
   geom_point(size = 3, position = position_jitter(width = 0.08, height = 0, seed = 1)) +
-  scale_color_manual(values = cell_colors) +
+  scale_color_manual(values = c("P2 OPC" = pdgfra_p2_color, "P18 OL" = ol_p18_color,
+                                "P60 OPC" = pdgfra_p60_color, "P60 OL" = preol_p60_color),
+                     guide = "none") +
   scale_y_continuous(breaks = seq(-0.5, 1.5, 0.25)) +
   labs(x = NULL, y = "OPC-to-OL score (0 = P2 OPC, 1 = P18 OL)", color = NULL,
        title = "Where do adult OPCs sit between OPC and OL?",
@@ -149,8 +151,8 @@ cat("Spearman correlation of fold changes:", round(rho, 2), "\n")
 write.csv(subset(both, group != "other genes"),
           "results/tables/lineage_shared_ol_program.csv", row.names = FALSE)
 
-program_colors <- c("higher in OLs at both ages" = ol_color,
-                    "lower in OLs at both ages"  = opc_color,
+program_colors <- c("higher in OLs at both ages" = ol_p18_color,
+                    "lower in OLs at both ages"  = pdgfra_p2_color,
                     "other genes"                = ns_color)
 p <- ggplot(both[order(both$group != "other genes"), ],
             aes(log2FoldChange_neonatal, log2FoldChange_adult, color = group)) +

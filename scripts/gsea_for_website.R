@@ -15,8 +15,10 @@ library(jsonlite)
 source("scripts/colors.R")   # figure colours, shared by all scripts
 
 comparisons <- list(
-  list(name = "o4_P60_vs_P5",     title = "Hallmark gene sets, O4+ OPCs, P60 vs P5"),
-  list(name = "pdgfra_P60_vs_P2", title = "Hallmark gene sets, PDGFRa+ OPCs, P60 vs P2")
+  list(name = "o4_P60_vs_P5",     title = "Hallmark gene sets, O4+ OPCs, P60 vs P5",
+       colors = change_colors("P60", o4_p60_color, o4_p5_color)),
+  list(name = "pdgfra_P60_vs_P2", title = "Hallmark gene sets, PDGFRa+ OPCs, P60 vs P2",
+       colors = change_colors("P60", pdgfra_p60_color, pdgfra_p2_color))
 )
 
 top_n <- 10          # gene sets shown in each direction
@@ -63,7 +65,7 @@ for (comparison in comparisons) {
       x    = I(round(sets$NES, 2)),
       y    = I(sets$name),
       customdata = cbind(signif(sets$padj, 2), sets$hover_genes),
-      marker = list(color = change_colors[[group]]),
+      marker = list(color = comparison$colors[[group]]),
       # What the hover box shows. <extra></extra> hides the trace name.
       hovertemplate = paste0("<b>%{y}</b><br>NES: %{x}<br>padj: %{customdata[0]}<br>",
                              "%{customdata[1]}<extra></extra>")

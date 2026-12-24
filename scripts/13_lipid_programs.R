@@ -128,13 +128,10 @@ wide[, -1] <- round(wide[, -1], 2)
 print(wide, row.names = FALSE)
 write.csv(wide, "results/tables/lipid_pathway_scores.csv", row.names = FALSE)
 
-group_colors <- c("PDGFRa+ OPC P2" = opc_color, "O4+ OPC P5" = neonatal_color,
-                  "O4+ OPC P60" = adult_color, "OL P18" = ol_color,
-                  "PDGFRa+ OPC P60" = "grey60", "OL P60" = "grey40")
 p <- ggplot(scores, aes(group, score, color = group, shape = flag)) +
   geom_point(size = 2.5, position = position_jitter(width = 0.12, height = 0, seed = 1)) +
   facet_wrap(~ pathway, ncol = 4) +
-  scale_color_manual(values = group_colors, guide = "none") +
+  scale_color_manual(values = sample_colors, guide = "none") +
   scale_shape_manual(values = c("clean" = 16, "P60 pair (OL-like 'OPCs')" = 1), name = NULL) +
   labs(x = NULL, y = "pathway score (average gene rank within the sample, 0-1)",
        title = "Lipid programs across OPCs and oligodendrocytes") +
@@ -151,7 +148,7 @@ main$group <- droplevels(main$group)
 p <- ggplot(main, aes(group, score, color = group)) +
   geom_point(size = 2.5, position = position_jitter(width = 0.12, height = 0, seed = 1)) +
   facet_wrap(~ pathway, ncol = 3) +
-  scale_color_manual(values = group_colors, guide = "none") +
+  scale_color_manual(values = sample_colors, guide = "none") +
   labs(x = NULL, y = "pathway score (average gene rank within the sample, 0-1)",
        title = "Lipid programs in OPCs and oligodendrocytes") +
   theme_bw(base_size = 10) +

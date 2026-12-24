@@ -25,9 +25,11 @@ source("scripts/colors.R")   # figure colours, shared by all scripts
 
 comparisons <- list(
   list(name = "neonatal_OL_vs_OPC", dataset = "GSE66047",  ol_type = "OL",
-       title = "Neonatal: P18 OLs vs P2 OPCs"),
+       title = "Neonatal: P18 OLs vs P2 OPCs",
+       opc_color = pdgfra_p2_color, ol_color = ol_p18_color),
   list(name = "adult_OL_vs_OPC",    dataset = "GSE122446", ol_type = "preOL",
-       title = "Adult: P60 OLs vs P60 OPCs")
+       title = "Adult: P60 OLs vs P60 OPCs",
+       opc_color = pdgfra_p60_color, ol_color = preol_p60_color)
 )
 
 tx2gene <- read.delim("data/reference/tx2gene.tsv")
@@ -112,7 +114,7 @@ for (comparison in comparisons) {
   fig <- paste0("results/figures/", comparison$name)
   p <- ggplot(pca, aes(PC1, PC2, color = cell)) +
     geom_point(size = 3) +
-    scale_color_manual(values = cell_colors) +
+    scale_color_manual(values = c("OPC" = comparison$opc_color, "OL" = comparison$ol_color)) +
     labs(x = paste0("PC1 (", pct[1], "%)"), y = paste0("PC2 (", pct[2], "%)"),
          color = "cell type", title = comparison$title) +
     theme_classic()
@@ -125,7 +127,7 @@ for (comparison in comparisons) {
     geom_point(size = 0.6) +
     geom_vline(xintercept = c(-1, 1), linetype = "dashed", color = line_color) +
     geom_hline(yintercept = -log10(0.05), linetype = "dashed", color = line_color) +
-    scale_color_manual(values = cell_change_colors) +
+    scale_color_manual(values = change_colors("OLs", comparison$ol_color, comparison$opc_color)) +
     labs(x = "log2 fold change (OL / OPC)", y = "-log10 FDR", title = comparison$title) +
     theme_classic()
   ggsave(paste0(fig, "_volcano.pdf"), p, width = 6, height = 5)

@@ -13,8 +13,10 @@ library(jsonlite)
 source("scripts/colors.R")   # figure colours, shared by all scripts
 
 comparisons <- list(
-  list(name = "o4_P60_vs_P5",     title = "O4+ OPCs, P60 vs P5",     fdr = 0.05, xlab = "log2 fold change (P60 / P5)"),
-  list(name = "pdgfra_P60_vs_P2", title = "PDGFRa+ OPCs, P60 vs P2", fdr = 0.01, xlab = "log2 fold change (P60 / P2)")
+  list(name = "o4_P60_vs_P5",     title = "O4+ OPCs, P60 vs P5",     fdr = 0.05, xlab = "log2 fold change (P60 / P5)",
+       colors = change_colors("P60", o4_p60_color, o4_p5_color)),
+  list(name = "pdgfra_P60_vs_P2", title = "PDGFRa+ OPCs, P60 vs P2", fdr = 0.01, xlab = "log2 fold change (P60 / P2)",
+       colors = change_colors("P60", pdgfra_p60_color, pdgfra_p2_color))
 )
 
 for (comparison in comparisons) {
@@ -35,7 +37,7 @@ for (comparison in comparisons) {
       x    = round(genes$log2FoldChange, 2),
       y    = round(genes$minus_log10_fdr, 2),
       text = genes$gene_name,
-      marker = list(color = change_colors[[group]],
+      marker = list(color = comparison$colors[[group]],
                     size  = ifelse(group == "not significant", 4, 6)),
       # What the hover box shows. <extra></extra> hides the trace name.
       hovertemplate = "<b>%{text}</b><br>log2FC: %{x}<br>-log10 FDR: %{y}<extra></extra>"

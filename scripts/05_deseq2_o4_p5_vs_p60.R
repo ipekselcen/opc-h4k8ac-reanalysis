@@ -89,7 +89,7 @@ pct <- round(100 * attr(pca, "percentVar"))
 
 p <- ggplot(pca, aes(PC1, PC2, color = age)) +
   geom_point(size = 3) +
-  scale_color_manual(values = age_colors) +
+  scale_color_manual(values = c("P5" = o4_p5_color, "P60" = o4_p60_color)) +
   labs(x = paste0("PC1 (", pct[1], "%)"), y = paste0("PC2 (", pct[2], "%)"),
        title = "O4+ OPCs, P5 vs P60") +
   theme_classic()
@@ -102,7 +102,7 @@ p <- ggplot(subset(res, !is.na(padj)), aes(log2FoldChange, -log10(padj), color =
   geom_point(size = 0.6) +
   geom_vline(xintercept = c(-1, 1), linetype = "dashed", color = line_color) +
   geom_hline(yintercept = -log10(0.05), linetype = "dashed", color = line_color) +
-  scale_color_manual(values = change_colors) +
+  scale_color_manual(values = change_colors("P60", o4_p60_color, o4_p5_color)) +
   labs(x = "log2 fold change (P60 / P5)", y = "-log10 FDR",
        title = "O4+ OPCs, P60 vs P5") +
   theme_classic()

@@ -27,8 +27,10 @@ hallmark <- msigdbr(db_species = "MM", species = "Mus musculus", collection = "M
 set_genes <- hallmark$gene_symbol[hallmark$gs_name == gene_set_name]
 
 comparisons <- list(
-  list(name = "o4_P60_vs_P5",     title = "O4+ OPCs (cultured), P60 vs P5"),
-  list(name = "pdgfra_P60_vs_P2", title = "PDGFR\u03b1+ OPCs (from brain), P60 vs P2")
+  list(name = "o4_P60_vs_P5",     title = "O4+ OPCs (cultured), P60 vs P5",
+       p60_color = o4_p60_color, young_color = o4_p5_color),
+  list(name = "pdgfra_P60_vs_P2", title = "PDGFR\u03b1+ OPCs (from brain), P60 vs P2",
+       p60_color = pdgfra_p60_color, young_color = pdgfra_p2_color)
 )
 
 plots <- list()
@@ -55,7 +57,7 @@ for (comparison in comparisons) {
   gsea <- read.csv(paste0("results/tables/", comparison$name, "_gsea_hallmark_all.csv"))
   row  <- gsea[gsea$pathway == gene_set_name, ]
   label <- sprintf("NES = %.2f\npadj = %.0e", row$NES, row$padj)
-  color <- if (row$NES > 0) adult_color else neonatal_color
+  color <- if (row$NES > 0) comparison$p60_color else comparison$young_color
 
   bottom <- min(score) - 0.12          # where the gene ticks sit
   plots[[comparison$name]] <- ggplot(curve, aes(rank, score)) +

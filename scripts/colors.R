@@ -1,27 +1,37 @@
-# Colours used in every figure: muted versions of the Nature Publishing Group
-# (NPG) palette from the ggsci package, checked to stay distinguishable for the
-# three common types of colour blindness.
-# One colour per age: neonatal is red, adult is navy, everywhere.
-# Read by every R script with source("scripts/colors.R").
+# Colours used in every figure, read by every R script with
+# source("scripts/colors.R").
+#
+# Each sample group has one colour, everywhere: in PCA plots, score plots,
+# volcano plots and GSEA bar charts. In a comparison, genes higher in a group
+# take that group's colour. The palette is built from muted Nature Publishing
+# Group (NPG) colours (ggsci package) and was checked to stay distinguishable
+# for the three common types of colour blindness.
 
-neonatal_color <- "#C9604E"   # muted cinnabar; P2 and P5
-adult_color    <- "#4A5D86"   # muted chambray (navy); P60
-ns_color       <- "#CFC4B6"   # light sandrift; not significant
-line_color     <- "#333333"   # cutoff lines
+# Neonatal
+pdgfra_p2_color  <- "#3A9481"   # PDGFRa+ OPCs, P2           muted persian green
+o4_p5_color      <- "#C9604E"   # O4+ OPCs, P5               muted cinnabar (red)
+ol_p18_color     <- "#B8963E"   # Plp1-GFP+ OLs, P18         muted mustard
 
-age_colors <- c("P2" = neonatal_color, "P5" = neonatal_color, "P60" = adult_color)
+# Adult
+o4_p60_color     <- "#4A5D86"   # O4+ OPCs, P60              muted chambray (navy)
+pdgfra_p60_color <- "#9C8DC9"   # PDGFRa+ cells, P60         soft lavender
+preol_p60_color  <- "#5B4A2E"   # Plp1-GFP+ preOLs, P60      dark brown
 
-change_colors <- c("higher in P60"   = adult_color,
-                   "lower in P60"    = neonatal_color,
-                   "not significant" = ns_color)
+ns_color   <- "#CFC4B6"   # light sandrift; not significant
+line_color <- "#333333"   # cutoff lines
 
-# Cell type (OPC vs oligodendrocyte, OL) uses two other colours,
-# so it is never confused with age.
-opc_color <- "#3A9481"   # muted persian green
-ol_color  <- "#B8963E"   # muted mustard
+# Sample group labels as they appear in the figures.
+sample_colors <- c("PDGFRa+ OPC P2" = pdgfra_p2_color,
+                   "O4+ OPC P5"     = o4_p5_color,
+                   "OL P18"         = ol_p18_color,
+                   "O4+ OPC P60"    = o4_p60_color,
+                   "PDGFRa+ OPC P60" = pdgfra_p60_color,
+                   "OL P60"          = preol_p60_color)
 
-cell_colors <- c("OPC" = opc_color, "OL" = ol_color)
-
-cell_change_colors <- c("higher in OLs"   = ol_color,
-                        "lower in OLs"    = opc_color,
-                        "not significant" = ns_color)
+# Colours for a volcano plot or GSEA bar chart. For example,
+# change_colors("P60", o4_p60_color, o4_p5_color) gives
+#   "higher in P60" = navy, "lower in P60" = red, "not significant" = grey.
+change_colors <- function(label, higher_color, lower_color) {
+  setNames(c(higher_color, lower_color, ns_color),
+           c(paste("higher in", label), paste("lower in", label), "not significant"))
+}
