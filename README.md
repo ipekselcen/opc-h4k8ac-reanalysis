@@ -23,13 +23,18 @@ instead of mm10.
 - **The PDGFRα+ age comparison is confounded by batch.** The two ages come from
   two studies with different library kits and read lengths, so it is reported
   as supporting evidence only (see [Caution](#caution-pdgfrα-p2-vs-p60)).
+- **OPCs switch on cholesterol and myelin-lipid synthesis as they become
+  oligodendrocytes** (P2 OPCs vs P18 OLs, one study). Cultured O4+ OPCs keep
+  the myelin-lipid enzymes 10- to 60-fold lower than brain-sorted PDGFRα+ OPCs,
+  and adult O4+ OPCs raise cholesterol synthesis and uptake genes while
+  lowering export genes.
 
 ![GSEA enrichment plots for Hallmark E2F targets in both comparisons](results/figures/gsea_e2f_targets_enrichment.png)
 
 | Comparison | Higher in P60 | Lower in P60 | Paper (mm10) |
 |---|---|---|---|
 | O4+ P60 vs P5 | 493 | 540 | 401 / 420 |
-| PDGFRα+ P60 vs P2 | 4,852 | 5,381 | see caution below |
+| PDGFRα+ P60 vs P2 | 4,852 | 5,381 | 2,747 / 4,366 |
 
 GSEA (MSigDB Hallmark, padj < 0.05): in O4+ OPCs, cell-cycle sets (E2F targets,
 G2M checkpoint, MYC targets) are higher in P60, and fatty acid metabolism and
@@ -40,9 +45,9 @@ in P60.
 
 | Assay | GEO | Cells | Used here |
 |---|---|---|---|
-| RNA-seq | [GSE263808](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE263808) [1] | O4+ OPCs, P5 and P60, sorted and expanded in culture; untreated, DMSO, KATi, SUV420i | untreated (3 x P5, 2 x P60) |
-| RNA-seq | [GSE66047](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE66047) [2] | PDGFRα+ OPCs, P2, and Plp1-GFP+ oligodendrocytes, P18, sorted directly from the brain | P2 OPCs; P18 OLs being added |
-| RNA-seq | [GSE122446](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE122446) [3] | PDGFRα+ OPCs and Plp1-GFP+ pre-myelinating OLs, P60, sorted directly from the brain | P60 OPCs; pre-OLs being added |
+| RNA-seq | [GSE263808](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE263808) [1] | O4+ OPCs, P5 and P60, sorted and expanded in culture; untreated, DMSO, KATi, SUV420i | untreated (3 x P5, 2 x P60); DMSO, KATi, SUV420i (script 16, waiting for quantification) |
+| RNA-seq | [GSE66047](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE66047) [2] | PDGFRα+ OPCs, P2, and Plp1-GFP+ oligodendrocytes, P18, sorted directly from the brain | P2 OPCs and P18 OLs |
+| RNA-seq | [GSE122446](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE122446) [3] | PDGFRα+ OPCs and Plp1-GFP+ pre-myelinating OLs, P60, sorted directly from the brain | P60 OPCs and pre-OLs |
 | ChIP-seq | [GSE240522](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE240522) [1] | PDGFRα+ OPCs, H4K8ac and input, P5 and P60 | not yet |
 
 Every sample, with its GEO and SRA IDs, is listed in `config/samples_rnaseq.tsv`
@@ -73,13 +78,25 @@ bash scripts/01_reference.sh          # GENCODE M39 transcripts + salmon index  
 bash scripts/02_download_reads.sh     # 38 samples from SRA, checked             ~1 hour
 bash scripts/03_trim_and_quantify.sh  # fastp + salmon, one sample at a time     10-20 min per sample
 
-Rscript scripts/04_deseq2_pdgfra_p2_vs_p60.R   # PDGFRα+ P60 vs P2
-Rscript scripts/05_deseq2_o4_p5_vs_p60.R       # O4+ P60 vs P5
-Rscript scripts/07_gsea_age.R                  # GSEA for both age comparisons
-Rscript scripts/08_gsea_enrichment_plots.R     # enrichment plots for E2F targets, both comparisons
-Rscript scripts/volcano_for_website.R          # interactive volcano plots (JSON) for the website
-Rscript scripts/gsea_for_website.R             # interactive GSEA bar charts (JSON) for the website
+bash scripts/run_rnaseq_analysis.sh   # every R step below, in order, one log per step
 ```
+
+The R steps, which can also be run one at a time with `Rscript scripts/<step>.R`:
+
+| Step | What it does |
+|---|---|
+| 04_deseq2_pdgfra_p2_vs_p60 | PDGFRα+ P60 vs P2 |
+| 05_deseq2_o4_p5_vs_p60 | O4+ P60 vs P5 |
+| 06_deseq2_opc_vs_ol | OPC vs oligodendrocyte, neonatal (P2 vs P18) and adult (P60) |
+| 07_gsea_age | Hallmark and GO GSEA for both age comparisons |
+| 08_gsea_enrichment_plots | E2F targets enrichment plots |
+| 09_lineage_overview | marker heatmap and OPC-to-OL score for every sample |
+| 13_lipid_programs | lipid pathway GSEA and within-sample pathway scores |
+| 15_qc_summary | read counts, mapping rates, strandedness and sex genes per sample |
+| 16_deseq2_inhibitors | KAT and SUV420 inhibitors vs DMSO, at P5 and P60 |
+| volcano_for_website, gsea_for_website | interactive charts (JSON) for the website |
+
+Steps 10 and 14 were removed; the ChIP-seq steps are 11 and 12 (see Status).
 
 R packages are recorded in `renv.lock`; on a new computer, run `renv::restore()`
 once in R. Tables go to `results/tables/`, figures to `results/figures/`, and the
@@ -103,9 +120,11 @@ read QC report to `results/qc/multiqc_report.html`.
   reads are too short to separate isoforms reliably.
 - **Cutoffs follow the paper.** PDGFRα+ P2 vs P60: FDR < 0.01 and |log2FC| > 1.
   O4+ P5 vs P60: FDR < 0.05 and |log2FC| > 1.
-- **O4+ untreated samples only.** These are the samples behind the paper's age
-  comparison. The DMSO samples in the same GEO series are the vehicle control
-  for the KAT and SUV420 inhibitor experiments, so they are not used here.
+- **O4+ untreated samples for the age comparison.** These are the samples
+  behind the paper's age comparison. The DMSO samples in the same GEO series
+  are the vehicle control for the KAT and SUV420 inhibitor experiments and are
+  used only in step 16, with the paper's cutoffs for those experiments
+  (FDR < 0.05, |log2FC| > 0.5).
 
 ## Caution: PDGFRα+ P2 vs P60
 
@@ -121,16 +140,20 @@ key genes in the O4+ data, where both ages were processed together.
 
 ## Status
 
-Done: RNA-seq gene level and GSEA, O4+ P60 vs P5 and PDGFRα+ P60 vs P2.
+Done:
+- RNA-seq gene level and GSEA: O4+ P60 vs P5 and PDGFRα+ P60 vs P2.
+- OPC vs oligodendrocyte, within each study (script 06), lineage overview
+  (script 09) and lipid programs (script 13).
+- QC summary for every sample (script 15, `results/tables/qc_summary.csv`).
 
-To do:
-- OPC vs oligodendrocyte, each within one study and batch, to place P60 OPCs
-  on the OPC-to-OL axis:
-  - P2 PDGFRα+ OPCs vs P18 OLs, GSE66047.
-  - P60 PDGFRα+ OPCs vs pre-myelinating OLs, GSE122446 (script 06 written).
-- KAT and SUV420 inhibitors vs DMSO in O4+ OPCs, at P5 and P60.
+In progress:
+- KAT and SUV420 inhibitors vs DMSO in O4+ OPCs (script 16 written; 3 of 18
+  inhibitor samples downloaded, none quantified yet).
+- ChIP-seq (GSE240522): reference and bowtie2 index built (script 11);
+  downloads started (script 12). Alignment, peaks and csaw windows next.
+
+Planned:
 - Isoform analysis (O4+ only).
-- ChIP-seq (GSE240522).
 
 ## References
 

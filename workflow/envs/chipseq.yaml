@@ -1,0 +1,15 @@
+# Command-line tools for ChIP-seq: download, trimming, alignment, filtering,
+# peaks, signal tracks, summary report.
+# Create once with:  conda env create -f workflow/envs/chipseq.yaml
+name: opc-chipseq
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - sra-tools=3.4.1   # checks downloaded .sra files and unpacks them into FASTQ
+  - fastp=1.4.0       # trims adapters and low-quality ends, writes a QC report per sample
+  - bowtie2=2.5.5     # aligns reads to the GRCm39 genome
+  - samtools=1.25     # sorts, removes duplicates, filters by mapping quality
+  - macs3=3.1.0       # calls peaks against the input (successor of MACS2, used in the paper)
+  - deeptools=4.1.0   # input-normalized signal tracks, QC plots, profiles around TSSs
+  - multiqc=1.35      # collects all reports into one HTML page

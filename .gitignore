@@ -18,6 +18,7 @@ results/tables/*
 !results/tables/*_summary.csv
 !results/tables/*_markers.csv
 !results/tables/lipid_*.csv
+!results/tables/qc_summary.csv
 
 # workflow and tool caches
 .snakemake/

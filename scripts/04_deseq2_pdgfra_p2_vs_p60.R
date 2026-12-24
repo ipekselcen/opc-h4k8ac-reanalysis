@@ -5,6 +5,9 @@
 #          untreated OPCs sorted from mouse brain
 # Cutoffs  FDR < 0.01 and |log2FC| > 1, as in Dansu, Selcen et al. 2024
 #
+# The paper reports 2,747 genes higher and 4,366 lower in adult PDGFRa+ OPCs;
+# the summary table puts our numbers next to these.
+#
 # Caution  P2 and P60 were made in different studies: different library kit
 #          (Ultra-Low vs TruSeq), read length (51 vs 101 bp) and sequencer.
 #          Age and batch are the same split, so no model can tell them apart.
@@ -74,6 +77,15 @@ print(table(res$change))
 write.csv(res, "results/tables/pdgfra_P60_vs_P2_all_genes.csv", row.names = FALSE)
 write.csv(subset(res, change != "not significant"),
           "results/tables/pdgfra_P60_vs_P2_significant.csv", row.names = FALSE)
+
+# Our gene counts next to the paper's (Results: 2,747 higher, 4,366 lower).
+summary_table <- data.frame(
+  analysis      = c("Dansu, Selcen et al. 2024 (mm10)", "this reanalysis (mm39)"),
+  higher_in_P60 = c(2747, sum(res$change == "higher in P60")),
+  lower_in_P60  = c(4366, sum(res$change == "lower in P60"))
+)
+print(summary_table)
+write.csv(summary_table, "results/tables/pdgfra_P60_vs_P2_summary.csv", row.names = FALSE)
 
 
 # 5. Cell-type markers --------------------------------------------------------

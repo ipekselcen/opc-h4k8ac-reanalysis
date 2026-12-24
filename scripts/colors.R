@@ -17,6 +17,11 @@ o4_p60_color     <- "#4A5D86"   # O4+ OPCs, P60              muted chambray (nav
 pdgfra_p60_color <- "#9C8DC9"   # PDGFRa+ cells, P60         soft lavender
 preol_p60_color  <- "#5B4A2E"   # Plp1-GFP+ preOLs, P60      dark brown
 
+# Inhibitor experiment (step 16)
+treatment_colors <- c("DMSO"    = "#5A5A5A",   # dark grey; vehicle control
+                      "KATi"    = "#A3466B",   # muted plum; KAT inhibitor
+                      "SUV420i" = "#3F8A9E")   # muted teal; SUV420 inhibitor
+
 ns_color   <- "#CFC4B6"   # light sandrift; not significant
 line_color <- "#333333"   # cutoff lines
 
