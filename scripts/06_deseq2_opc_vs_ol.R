@@ -72,6 +72,14 @@ for (comparison in comparisons) {
   dds <- DESeq(dds)
   res <- results(dds, contrast = c("cell", "OL", "OPC"), alpha = 0.05)
 
+  # Shrink fold changes (apeglm): genes with few reads get noisy, inflated
+  # fold changes; shrinkage pulls those toward zero and leaves well-measured
+  # genes almost unchanged. Shrunken values are used for the cutoffs and plots;
+  # p values and the GSEA ranking statistic are not affected.
+  shrunk <- lfcShrink(dds, coef = "cell_OL_vs_OPC", type = "apeglm", quiet = TRUE)
+  res$log2FoldChange_unshrunk <- res$log2FoldChange
+  res$log2FoldChange <- shrunk[rownames(res), "log2FoldChange"]
+
 
   # 4. Results table ----------------------------------------------------------
 

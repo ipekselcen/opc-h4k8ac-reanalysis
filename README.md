@@ -11,9 +11,9 @@ instead of mm10.
 
 ## Key findings
 
-- **The paper's O4+ result reproduces on the new genome.** 493 genes are higher
-  and 540 lower in adult (P60) than neonatal (P5) O4+ OPCs, against 401 and 420
-  in the paper (mm10).
+- **The paper's O4+ result reproduces on the new genome.** 357 genes are higher
+  and 374 lower in adult (P60) than neonatal (P5) O4+ OPCs, against 401 and 420
+  in the paper (mm10); without fold-change shrinkage, 493 and 540.
 - **Cell-cycle genes go in opposite directions depending on how the cells were
   prepared.** E2F targets is the strongest Hallmark gene set in both
   comparisons. It is higher at P60 in O4+ OPCs, which were expanded in culture
@@ -33,8 +33,11 @@ instead of mm10.
 
 | Comparison | Higher in P60 | Lower in P60 | Paper (mm10) |
 |---|---|---|---|
-| O4+ P60 vs P5 | 493 | 540 | 401 / 420 |
-| PDGFRα+ P60 vs P2 | 4,852 | 5,381 | 2,747 / 4,366 |
+| O4+ P60 vs P5 | 357 | 374 | 401 / 420 |
+| PDGFRα+ P60 vs P2 | 4,748 | 5,290 | 2,747 / 4,366 |
+
+Counts use shrunken fold changes (apeglm); without shrinkage they are 493 / 540
+and 4,852 / 5,381 (`results/tables/*_summary.csv`).
 
 GSEA (MSigDB Hallmark, padj < 0.05): in O4+ OPCs, cell-cycle sets (E2F targets,
 G2M checkpoint, MYC targets) are higher in P60, and fatty acid metabolism and
@@ -120,6 +123,13 @@ read QC report to `results/qc/multiqc_report.html`.
   reads are too short to separate isoforms reliably.
 - **Cutoffs follow the paper.** PDGFRα+ P2 vs P60: FDR < 0.01 and |log2FC| > 1.
   O4+ P5 vs P60: FDR < 0.05 and |log2FC| > 1.
+- **Fold changes are shrunken (apeglm).** Genes with few reads get noisy,
+  inflated fold changes; shrinkage pulls those toward zero and leaves
+  well-measured genes almost unchanged. The fold-change cutoff and all plots use
+  the shrunken values; the unshrunken ones are kept in the
+  `log2FoldChange_unshrunk` column. P values and the GSEA ranking statistic do
+  not change. With only 2 vs 3 samples, the O4+ comparison is affected most
+  (1,033 changed genes without shrinkage, 731 with).
 - **O4+ untreated samples for the age comparison.** These are the samples
   behind the paper's age comparison. The DMSO samples in the same GEO series
   are the vehicle control for the KAT and SUV420 inhibitor experiments and are

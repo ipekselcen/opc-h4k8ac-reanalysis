@@ -50,6 +50,14 @@ cat("Genes tested:", nrow(dds), "\n")
 dds <- DESeq(dds)
 res <- results(dds, contrast = c("age", "P60", "P5"), alpha = 0.05)
 
+# Shrink fold changes (apeglm): genes with few reads get noisy, inflated
+# fold changes; shrinkage pulls those toward zero and leaves well-measured
+# genes almost unchanged. Shrunken values are used for the cutoffs and plots;
+# p values and the GSEA ranking statistic are not affected.
+shrunk <- lfcShrink(dds, coef = "age_P60_vs_P5", type = "apeglm", quiet = TRUE)
+res$log2FoldChange_unshrunk <- res$log2FoldChange
+res$log2FoldChange <- shrunk[rownames(res), "log2FoldChange"]
+
 
 # 4. Results table ------------------------------------------------------------
 
@@ -71,9 +79,13 @@ write.csv(subset(res, change != "not significant"),
 
 # Our gene counts next to the paper's.
 summary_table <- data.frame(
-  analysis      = c("Dansu, Selcen et al. 2024 (mm10)", "this reanalysis (mm39)"),
-  higher_in_P60 = c(401, sum(res$change == "higher in P60")),
-  lower_in_P60  = c(420, sum(res$change == "lower in P60"))
+  analysis      = c("Dansu, Selcen et al. 2024 (mm10)",
+                    "this reanalysis (mm39), unshrunken fold changes",
+                    "this reanalysis (mm39), shrunken fold changes"),
+  higher_in_P60 = c(401, sum(res$padj < 0.05 & res$log2FoldChange_unshrunk > 1, na.rm = TRUE),
+                    sum(res$change == "higher in P60")),
+  lower_in_P60  = c(420, sum(res$padj < 0.05 & res$log2FoldChange_unshrunk < -1, na.rm = TRUE),
+                    sum(res$change == "lower in P60"))
 )
 print(summary_table)
 write.csv(summary_table, "results/tables/o4_P60_vs_P5_summary.csv", row.names = FALSE)

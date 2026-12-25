@@ -73,6 +73,10 @@ for (age in c("P5", "P60")) {
   for (drug in c("KATi", "SUV420i")) {
     name <- paste0("o4_", age, "_", drug, "_vs_DMSO")
     res <- as.data.frame(results(dds, contrast = c("treatment", drug, "DMSO"), alpha = fdr_cutoff))
+    # Shrunken fold changes (apeglm) for cutoffs and plots, as in steps 4-6.
+    shrunk <- lfcShrink(dds, coef = paste0("treatment_", drug, "_vs_DMSO"), type = "apeglm", quiet = TRUE)
+    res$log2FoldChange_unshrunk <- res$log2FoldChange
+    res$log2FoldChange <- shrunk[rownames(res), "log2FoldChange"]
     res$gene_id <- rownames(res)
     res <- merge(genes, res, by = "gene_id")
     res <- res[order(res$padj), ]

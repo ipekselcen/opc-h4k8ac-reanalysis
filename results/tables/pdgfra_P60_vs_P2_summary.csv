@@ -1,3 +1,4 @@
 "analysis","higher_in_P60","lower_in_P60"
 "Dansu, Selcen et al. 2024 (mm10)",2747,4366
-"this reanalysis (mm39)",4852,5381
+"this reanalysis (mm39), unshrunken fold changes",4852,5381
+"this reanalysis (mm39), shrunken fold changes",4748,5290
